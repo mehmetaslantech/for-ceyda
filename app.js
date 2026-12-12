@@ -244,11 +244,13 @@
     const cy = rx * cam.up[0] + ry * cam.up[1] + rz * cam.up[2];
     const cz = rx * cam.fwd[0] + ry * cam.fwd[1] + rz * cam.fwd[2];
     const zz = Math.max(cz, 0.2);
-    const F = 1.68;
+    const portrait = viewH > viewW;
+    const F = portrait ? 2.92 : 1.68;
     const aspect = (cols * cellW) / (rows * cellH);
+    const centerY = portrait ? 0.27 : 0.33;
     return {
       sx: (0.5 + (cx / zz) * F * 0.5) * cols,
-      sy: (0.33 - (cy / zz) * F * 0.5 * aspect) * rows,
+      sy: (centerY - (cy / zz) * F * 0.5 * aspect) * rows,
       z: cz,
     };
   }
@@ -267,7 +269,7 @@
     const chars = " .,:~+*^01|/\\-_#()x&%" + POOLS.join("") + "CEYDAforyou";
     const gw = Math.max(1, Math.ceil(cellW * dpr));
     const gh = Math.max(1, Math.ceil(cellH * dpr));
-    const font = `${Math.max(8, Math.round(cellH * 0.95))}px Consolas, Menlo, "Courier New", monospace`;
+    const font = `${Math.max(3, Math.round(cellH * 0.95))}px Consolas, Menlo, "Courier New", monospace`;
     glyphs = COLORS.map((col) => {
       const map = new Map();
       for (const glyph of new Set(chars.split(""))) {
@@ -300,20 +302,27 @@
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cssW = Math.max(1, stage.clientWidth);
     const cssH = Math.max(1, stage.clientHeight);
-    viewW = 1080;
-    viewH = 960;
+    const portrait = cssH > cssW * 1.05;
+    dpr = Math.min(window.devicePixelRatio || 1, portrait ? 3 : 2);
+    viewW = portrait ? cssW : 1080;
+    viewH = portrait ? cssH : 960;
     canvas.width = Math.floor(viewW * dpr);
     canvas.height = Math.floor(viewH * dpr);
     canvas.style.width = cssW + "px";
     canvas.style.height = cssH + "px";
     cols = 168;
-    rows = 100;
-    cellW = viewW / cols;
-    cellH = viewH / rows;
-    stage.style.setProperty("--hud-size", Math.max(10, cssH * 0.016) + "px");
+    if (portrait) {
+      cellW = viewW / cols;
+      cellH = cellW * 1.5;
+      rows = Math.max(48, Math.floor(viewH / cellH));
+    } else {
+      rows = 100;
+      cellW = viewW / cols;
+      cellH = viewH / rows;
+    }
+    stage.style.setProperty("--hud-size", Math.max(portrait ? 13 : 10, cssH * (portrait ? 0.018 : 0.016)) + "px");
     trail.width = canvas.width;
     trail.height = canvas.height;
     tctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -626,9 +635,13 @@
     " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
   };
 
+  function captionScale() {
+    return viewH > viewW ? 3 : (cols >= 120 ? 2 : 1);
+  }
+
   function stampLine(text, top, alpha, kind, t, reveal) {
     if (alpha <= 0.02) return;
-    const scale = cols >= 120 ? 2 : 1;
+    const scale = captionScale();
     const gap = scale;
     const width = text.length * 5 * scale + (text.length - 1) * gap;
     let x0 = Math.floor((cols - width) / 2);
@@ -658,13 +671,16 @@
   }
 
   function writeDedication(t) {
-    const scale = cols >= 120 ? 2 : 1;
+    const scale = captionScale();
     const lineH = 7 * scale;
-    const top = rows - lineH * 2 - 12;
+    const portrait = viewH > viewW;
+    const reserve = portrait ? Math.max(18, Math.ceil(rows * 0.13)) : 12;
+    const yoursTop = portrait ? rows - reserve - lineH : rows - lineH - 11;
+    const top = portrait ? yoursTop - lineH - 3 : rows - lineH * 2 - 12;
     const named = smooth((t - DRAW1 - 0.2) / 0.6);
     const yours = smooth((t - DRAW1 - 0.8) / 0.6);
     if (named > 0.02 || yours > 0.02) {
-      const bottom = rows - 12;
+      const bottom = portrait ? yoursTop + lineH + 1 : rows - 12;
       for (let y = Math.max(0, top - 6); y <= bottom && y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           const i = y * cols + x;
@@ -675,7 +691,7 @@
       }
     }
     stampLine("CEYDA", top, named, GLINT, t, named);
-    stampLine("for you", rows - lineH - 11, yours, FIRE_R, t, yours);
+    stampLine("for you", yoursTop, yours, FIRE_R, t, yours);
   }
 
   function paint() {

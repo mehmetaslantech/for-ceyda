@@ -66,3 +66,19 @@ body {
 }
 
 .letters { color: #625c6c; }
+
+@media (max-aspect-ratio: 1/1) {
+  body { place-items: stretch; }
+  .stage {
+    width: 100vw;
+    height: 100dvh;
+  }
+  .timer {
+    top: max(3.2%, env(safe-area-inset-top));
+    right: max(5.5%, env(safe-area-inset-right));
+  }
+  .hud {
+    left: max(5.8%, env(safe-area-inset-left));
+    bottom: max(3.2%, env(safe-area-inset-bottom));
+  }
+}
