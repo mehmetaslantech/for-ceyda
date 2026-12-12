@@ -37,11 +37,13 @@ body {
   background: var(--bg);
   overflow: hidden;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 58.5% auto 1fr;
 }
 
 .art {
   position: relative;
+  min-width: 0;
   min-height: 0;
 }
 
@@ -61,6 +63,7 @@ body {
 }
 
 .hud {
+  min-width: 0;
   padding: 0 7% 1.2%;
   font-size: clamp(11px, 2.15vw, 15px);
   line-height: 1.35;
@@ -91,6 +94,7 @@ body {
 }
 
 .editor {
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
   padding: 0.7em 0 0;
@@ -98,6 +102,7 @@ body {
 
 .code {
   height: 100%;
+  min-width: 0;
   overflow: hidden;
   font-size: clamp(11px, 2.05vw, 14.5px);
   line-height: 1.42;
@@ -105,10 +110,12 @@ body {
 
 .row {
   display: grid;
-  grid-template-columns: 3.1em 1fr;
+  grid-template-columns: 3.1em minmax(0, 1fr);
+  min-width: 0;
   min-height: 1.42em;
   white-space: pre;
   position: relative;
+  overflow: hidden;
 }
 
 .row .ln {
