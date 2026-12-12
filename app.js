@@ -300,17 +300,20 @@
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.25 : 1.5);
-    viewW = Math.max(1, stage.clientWidth);
-    viewH = Math.max(1, stage.clientHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = Math.max(1, stage.clientWidth);
+    const cssH = Math.max(1, stage.clientHeight);
+    viewW = 1080;
+    viewH = 960;
     canvas.width = Math.floor(viewW * dpr);
     canvas.height = Math.floor(viewH * dpr);
-    canvas.style.width = viewW + "px";
-    canvas.style.height = viewH + "px";
-    cellW = Math.max(4, Math.round(viewW / 168));
-    cellH = Math.max(6, Math.round(cellW * 1.5));
-    cols = Math.max(40, Math.floor(viewW / cellW));
-    rows = Math.max(32, Math.floor(viewH / cellH));
+    canvas.style.width = cssW + "px";
+    canvas.style.height = cssH + "px";
+    cols = 168;
+    rows = 100;
+    cellW = viewW / cols;
+    cellH = viewH / rows;
+    stage.style.setProperty("--hud-size", Math.max(10, cssH * 0.016) + "px");
     trail.width = canvas.width;
     trail.height = canvas.height;
     tctx.setTransform(1, 0, 0, 1, 0, 0);
